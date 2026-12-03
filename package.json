@@ -1,0 +1,20 @@
+{
+  "name": "agent-orchestrator-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenAI-compatible bridge that gives an agent orchestrator a serialized, auditable inference backend.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.2"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,41 @@
+name: agent-orchestrator-bridge
+
+services:
+  bridge:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/agent-orchestrator-bridge:dev
+    environment:
+      LEDGER_HMAC_KEY: ${LEDGER_HMAC_KEY:?set LEDGER_HMAC_KEY to a random string of at least 16 characters}
+      LEDGER_PATH: /data/ledger.jsonl
+      UPSTREAM_BASE_URL: http://mock-upstream:8081
+      UPSTREAM_MODEL: ${UPSTREAM_MODEL:-mock-1}
+      MAX_QUEUE_DEPTH: ${MAX_QUEUE_DEPTH:-16}
+      REQUEST_TIMEOUT_MS: ${REQUEST_TIMEOUT_MS:-30000}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ledger:/data
+    depends_on:
+      - mock-upstream
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mock-upstream:
+    image: docker.io/library/node:24-alpine
+    command: ["node", "/app/mock-upstream.mjs"]
+    volumes:
+      - ./examples:/app:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/v1/models"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ledger: {}
